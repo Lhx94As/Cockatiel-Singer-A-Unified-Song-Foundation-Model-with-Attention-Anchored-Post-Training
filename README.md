@@ -81,7 +81,14 @@ sha256sum -c SHA256SUMS.txt
 
 - **GitHub**: Push `CockSinger/` as the code repository (optionally include `infer.py` and host `demo/` via GitHub Pages). Do **not** commit `weights/` to GitHub.
 - **HuggingFace / ModelScope**: Upload `weights/generator/` and `weights/codec/` as model repositories (or two subdirectories inside one model repo).
+## Model Weights
 
+Download the checkpoints from [Hugging Face](https://huggingface.co/hexin94/Cockatiel-Singer) and place them at:
+
+- `codec.safetensors` → `weights/codec/codec.safetensors`
+- `model.safetensors` → `weights/generator/model.safetensors`
+ 
+  
 ## License
 
 Code is licensed under the **Apache License 2.0** (`LICENSE`).
