@@ -1,5 +1,7 @@
 # CockSinger Open-Source Release Package
 
+**Reproduction note:** This repository presents my reproduction of Cockatiel Singer using my own in-house data. The results may not reproduce those reported in the original paper.
+
 **CockSinger** is an end-to-end text-conditioned song generation model: given a style description and lyrics (or empty lyrics for pure instrumental), it generates complete songs rendered as 48 kHz stereo audio.
 
 ```text
