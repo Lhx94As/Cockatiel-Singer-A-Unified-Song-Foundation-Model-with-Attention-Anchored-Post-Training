@@ -1,0 +1,8 @@
+# Core generation and codec decoding (everything runs with just these).
+torch>=2.1
+transformers>=4.51
+numpy>=1.24
+safetensors>=0.4
+
+# Audio output as 48 kHz float WAV. Without it, a 16-bit PCM fallback is used.
+soundfile>=0.12
