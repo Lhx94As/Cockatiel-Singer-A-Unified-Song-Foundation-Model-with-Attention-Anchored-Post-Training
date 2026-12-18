@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CockSinger 试听展示</title>
+<style>
+  :root {
+    --bg: #0b0e14;
+    --bg-elev: #121621;
+    --card: #151a27;
+    --card-hover: #192030;
+    --surface: #0f131d;
+    --border: #232a3b;
+    --border-strong: #313b54;
+    --text: #eef2fa;
+    --text-soft: #c7d0e2;
+    --muted: #8a95ad;
+    --accent: #6da4ff;
+    --accent-soft: rgba(109, 164, 255, 0.14);
+    --zh-bg: rgba(109, 164, 255, 0.14);
+    --zh-fg: #8bb8ff;
+    --en-bg: rgba(56, 201, 168, 0.14);
+    --en-fg: #5de0c2;
+    --inst-bg: rgba(246, 185, 82, 0.14);
+    --inst-fg: #f8c66c;
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Segoe UI", Roboto, sans-serif;
+    background:
+      radial-gradient(900px 420px at 18% -10%, rgba(109, 164, 255, 0.13), transparent 65%),
+      radial-gradient(700px 360px at 88% -8%, rgba(93, 224, 194, 0.08), transparent 60%),
+      var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 0 22px;
+  }
+
+  header {
+    padding: 36px 0 22px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 11px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    border: 1px solid rgba(109, 164, 255, 0.28);
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+
+  .brand svg {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+  }
+
+  h1 {
+    margin: 0 0 8px;
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .sub {
+    color: var(--muted);
+    font-size: 14.5px;
+    margin: 0 0 22px;
+  }
+
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .fbtn {
+    background: var(--bg-elev);
+    color: var(--text-soft);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 7px 15px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+  }
+
+  .fbtn:hover {
+    border-color: var(--border-strong);
+    color: var(--text);
+  }
+
+  .fbtn.active {
+    background: var(--accent);
+    color: #09101e;
+    border-color: var(--accent);
+    font-weight: 600;
+  }
+
+  .tools-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .search-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .search-input {
+    width: 230px;
+    background: var(--bg-elev);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 7px 30px 7px 14px;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.16s ease, width 0.16s ease;
+  }
+
+  .search-input::placeholder { color: var(--muted); }
+  .search-input:focus { border-color: var(--accent); }
+
+  .search-clear {
+    position: absolute;
+    right: 8px;
+    width: 20px;
+    height: 20px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 14px;
+    line-height: 1;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+  }
+
+  .search-clear.visible { display: flex; }
+  .search-clear:hover { color: var(--text); background: rgba(255,255,255,0.08); }
+
+  .toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--bg-elev);
+    color: var(--text-soft);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 7px 13px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    user-select: none;
+  }
+
+  .toggle-btn:hover { border-color: var(--border-strong); color: var(--text); }
+  .toggle-btn.on {
+    background: var(--accent-soft);
+    border-color: rgba(109, 164, 255, 0.5);
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .toggle-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--muted);
+    transition: background 0.16s ease;
+  }
+
+  .toggle-btn.on .toggle-dot {
+    background: var(--accent);
+    box-shadow: 0 0 8px rgba(109, 164, 255, 0.8);
+  }
+
+  main {
+    padding: 26px 0 60px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    align-items: start;
+  }
+
+  @media (max-width: 860px) {
+    .grid { grid-template-columns: 1fr; }
+    .search-input { width: 190px; }
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+  }
+
+  .card:hover {
+    border-color: var(--border-strong);
+    background: var(--card-hover);
+  }
+
+  .card.playing {
+    border-color: rgba(109, 164, 255, 0.65);
+    box-shadow: 0 0 0 1px rgba(109, 164, 255, 0.25), 0 10px 30px rgba(15, 28, 56, 0.45);
+    background: #171f31;
+  }
+
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .title-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .track-num {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 2px 7px;
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .card.playing .track-num {
+    color: var(--accent);
+    border-color: rgba(109, 164, 255, 0.45);
+    background: var(--accent-soft);
+  }
+
+  .title {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .meta-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .playing-eq {
+    display: none;
+    align-items: flex-end;
+    gap: 2px;
+    height: 13px;
+    padding: 0 2px;
+  }
+
+  .card.playing .playing-eq { display: inline-flex; }
+
+  .playing-eq i {
+    display: block;
+    width: 2.5px;
+    border-radius: 2px;
+    background: var(--accent);
+    animation: eq 0.9s ease-in-out infinite;
+  }
+
+  .playing-eq i:nth-child(1) { height: 55%; animation-delay: 0s; }
+  .playing-eq i:nth-child(2) { height: 100%; animation-delay: 0.2s; }
+  .playing-eq i:nth-child(3) { height: 70%; animation-delay: 0.4s; }
+
+  @keyframes eq {
+    0%, 100% { transform: scaleY(0.35); }
+    50% { transform: scaleY(1); }
+  }
+
+  .cat-tag {
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 6px;
+  }
+
+  .cat-zh { background: var(--zh-bg); color: var(--zh-fg); }
+  .cat-en { background: var(--en-bg); color: var(--en-fg); }
+  .cat-inst { background: var(--inst-bg); color: var(--inst-fg); }
+
+  .dur {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12.5px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .prompt-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 13px;
+    font-size: 13px;
+    color: var(--text-soft);
+    line-height: 1.55;
+  }
+
+  .prompt-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  .prompt-empty {
+    color: var(--muted);
+    font-style: italic;
+  }
+
+  audio {
+    width: 100%;
+    height: 40px;
+    border-radius: 8px;
+    display: block;
+  }
+
+  details {
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  summary {
+    cursor: pointer;
+    color: var(--accent);
+    user-select: none;
+    list-style: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 500;
+    padding: 2px 0;
+  }
+
+  summary::-webkit-details-marker { display: none; }
+
+  summary::before {
+    content: "";
+    display: inline-block;
+    width: 0;
+    height: 0;
+    border-left: 5px solid currentColor;
+    border-top: 3.5px solid transparent;
+    border-bottom: 3.5px solid transparent;
+    transition: transform 0.16s ease;
+  }
+
+  details[open] summary::before {
+    transform: rotate(90deg);
+  }
+
+  pre {
+    white-space: pre-wrap;
+    font-family: inherit;
+    background: var(--surface);
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    color: var(--text-soft);
+    margin: 9px 0 0;
+    max-height: 290px;
+    overflow-y: auto;
+    line-height: 1.7;
+    font-size: 13px;
+  }
+
+  .empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 56px 20px;
+    color: var(--muted);
+    background: var(--card);
+    border: 1px dashed var(--border);
+    border-radius: 14px;
+  }
+
+  .empty button {
+    margin-top: 12px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid rgba(109, 164, 255, 0.35);
+    border-radius: 999px;
+    padding: 6px 16px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 20px 0 36px;
+    color: var(--muted);
+    font-size: 12.5px;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M9 18V5l12-2v13"></path>
+        <circle cx="6" cy="18" r="3"></circle>
+        <circle cx="18" cy="16" r="3"></circle>
+      </svg>
+      <span>CockSinger Showcase</span>
+    </div>
+    <h1>CockSinger 试听展示</h1>
+    <p class="sub">共 24 首完整生成作品（中文 12 首 · 英文 9 首 · 纯器乐 3 首）。点击任意播放器试听，播放新曲目时将自动暂停当前音轨。</p>
+    <div class="toolbar">
+      <div class="filters" role="tablist" aria-label="曲目分类筛选">
+        <button class="fbtn active" data-f="all" type="button">全部 (24)</button>
+        <button class="fbtn" data-f="zh" type="button">中文 (12)</button>
+        <button class="fbtn" data-f="en" type="button">英文 (9)</button>
+        <button class="fbtn" data-f="inst" type="button">纯器乐 (3)</button>
+      </div>
+      <div class="tools-right">
+        <div class="search-wrap">
+          <input id="search" class="search-input" type="text" placeholder="搜索歌名或风格关键词…" aria-label="搜索曲目" />
+          <button id="searchClear" class="search-clear" type="button" aria-label="清空搜索">×</button>
+        </div>
+        <button id="autoNext" class="toggle-btn" type="button" aria-pressed="false">
+          <span class="toggle-dot"></span>
+          <span>自动连播</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="list" class="grid"></div>
+</main>
+
+<footer class="wrap">
+  CockSinger Audio Demo · 离线试听页
+</footer>
+
+<script>
+const TRACKS = [{"num": 1, "title": "沿江滑行", "cat": "zh", "tags": "Mandarin city pop, smooth male vocal, funky slap bass, bright brass stabs, warm Rhodes electric piano, breezy summer night groove, 114 BPM", "lyrics": "[Intro]\n\n[Verse]\n傍晚的风吹过滨江大道\n滚轮划破了余晖的喧闹\n霓虹灯悄悄点亮了转角\n随节拍跳跃甩开烦恼\n\n[Chorus]\n滑行在城市微凉的边缘\n看倒影随江水泛起波澜\n晚风拂过侧脸不留遗憾\n踩着节拍画出弧线终点\n\n[Verse]\n耳机里回放着复古音阶\n影子被路灯拉长在黑夜\n桥下汽笛声渐渐融解\n这一路风景无需停歇\n\n[Chorus]\n滑行在城市微凉的边缘\n看倒影随江水泛起波澜\n晚风拂过侧脸不留遗憾\n踩着节拍画出弧线终点\n\n[Bridge]\n跃过斑马线轻巧的旋转\n夜空正落满星辰的斑斓\n\n[Chorus]\n滑行在城市微凉的边缘\n看倒影随江水泛起波澜\n晚风拂过侧脸不留遗憾\n踩着节拍画出弧线终点\n\n[Outro]\n滑向远方未知的夜色\n晚风停在我的指尖", "dur": 126.9, "mp3": "audio/01_yanjiang_huaxing.mp3"}, {"num": 2, "title": "午夜特快", "cat": "zh", "tags": "Mandarin indie rock, expressive male lead vocal, driving bassline, jangly electric guitars, punchy drums, melancholic nocturnal journey, energetic, 126 BPM", "lyrics": "[Intro]\n\n[Verse]\n车轮在铁轨上规律地震颤\n车厢里昏暗的黄光弥漫\n窗外倒退着枯寂的荒原\n午夜特快正冲向地平线\n\n[Chorus]\n穿过沉睡无声的村庄\n带走心底隐秘的忧伤\n汽笛划破漆黑的夜盲\n我们都是流浪的行囊\n\n[Verse]\n过道里有人疲倦地抽烟\n靠在窗边看着倒影变幻\n前方的站台还有多遥远\n未知的前路不用去计算\n\n[Chorus]\n穿过沉睡无声的村庄\n带走心底隐秘的忧伤\n汽笛划破漆黑的夜盲\n我们都是流浪的行囊\n\n[Bridge]\n列车呼啸着跃入隧道\n熄灭最后一点点烦恼\n\n[Chorus]\n穿过沉睡无声的村庄\n带走心底隐秘的忧伤\n汽笛划破漆黑的夜盲\n我们都是流浪的行囊\n\n[Outro]\n铁轨延伸向晨光尽头\n特快列车永不停留", "dur": 157.2, "mp3": "audio/02_wuye_tekuai.mp3"}, {"num": 3, "title": "Groove and Lacquer", "cat": "en", "tags": "Neo-soul R&B, smooth male vocals, Fender Rhodes electric piano, muted jazz trumpet, warm tape bass, pocket drum groove, sultry and relaxed, 84 BPM.", "lyrics": "[Intro]\n\n[Verse]\nThe sapphire stylus glides along the plate\nThe pressing kettle warms up after eight\nA curl of vinyl spiraling below\nWe set the turntable to spin it slow\n\n[Chorus]\nCut every frequency into the wax\nPour out the warmth and let the tempo relax\nMuted brass echoes in the damp night air\nA steady groove without an ounce of care\n\n[Verse]\nThe acetate is fragrant in the tray\nA master copy of a fading day\nThe needle traces what the fingers played\nA truthful mirror that will never fade\n\n[Chorus]\nCut every frequency into the wax\nPour out the warmth and let the tempo relax\nMuted brass echoes in the damp night air\nA steady groove without an ounce of care\n\n[Bridge]\nNo digital mistake, just pure vibration\nA quiet sanctuary of creation\n\n[Chorus]\nCut every frequency into the wax\nPour out the warmth and let the tempo relax\nMuted brass echoes in the damp night air\nA steady groove without an ounce of care\n\n[Outro]\nThe turntable slows down to rest\nPressed into lacquer at its best", "dur": 119.2, "mp3": "audio/03_groove_and_lacquer.mp3"}, {"num": 4, "title": "Blueprint in the Dust", "cat": "en", "tags": "Dance pop, bright female vocals, punchy analog synth bass, 4-on-the-floor kick, shimmering arpeggios, crisp claps, uplifting and energetic mood, 124 BPM.", "lyrics": "[Intro]\n\n[Verse]\nI swept the plaster off the kitchen floor\nUnscrewed the rusty hinges on the door\nThe paper drawings laid across the pine\nNow tracing every radical design\n\n[Chorus]\nTear down the walls that hold the heavy cold\nWatch how the timber shivers into gold\nWe map the frame before the plaster dries\nA sudden ceiling open to the skies\n\n[Verse]\nThe measurements were crooked from the start\nWe carried beams to balance out the chart\nThe level bubble settles in the groove\nA solid footing ready for the move\n\n[Chorus]\nTear down the walls that hold the heavy cold\nWatch how the timber shivers into gold\nWe map the frame before the plaster dries\nA sudden ceiling open to the skies\n\n[Bridge]\nThe foundation holds under the floor\nWe are not haunted by the past anymore\n\n[Chorus]\nTear down the walls that hold the heavy cold\nWatch how the timber shivers into gold\nWe map the frame before the plaster dries\nA sudden ceiling open to the skies\n\n[Outro]\nBrushed off the hands and cleared the space\nA brand new shelter in its place", "dur": 110.5, "mp3": "audio/04_blueprint_in_the_dust.mp3"}, {"num": 5, "title": "傲雪寻梅", "cat": "zh", "tags": "Chinese cinematic guofeng, clear elegant female vocals, lyrical erhu melody, shimmering guzheng, sweeping string orchestra, melancholic yet resilient, emotional winter atmosphere, 74 BPM", "lyrics": "[Intro]\n\n[Verse]\n夜雪无声覆满荒凉深院\n疏枝横倚任凭风凛霜寒\n暗香浮动透出朱红朱轩\n素魄清光映照冷冽窗栏\n\n[Chorus]\n一朵朱砂破开长夜严关\n不随群芳争宠春色明艳\n任由冰雪封冻世间万般\n独留清骨傲立风雪之端\n\n[Verse]\n踏遍冻阶拾起半片幽怨\n砚台凝墨难画几许清欢\n月影斜移抚平千山冷淡\n孤舟客子谁又同饮岁寒\n\n[Chorus]\n一朵朱砂破开长夜严关\n不随群芳争宠春色明艳\n任由冰雪封冻世间万般\n独留清骨傲立风雪之端\n\n[Bridge]\n待到春风融化万里关山\n落英化泥亦无半句长叹\n\n[Chorus]\n一朵朱砂破开长夜严关\n不随群芳争宠春色明艳\n任由冰雪封冻世间万般\n独留清骨傲立风雪之端\n\n[Outro]\n余香袅袅随风散如烟\n遥对寒空无言待岁阑", "dur": 152.5, "mp3": "audio/05_aoxue_xunmei.mp3"}, {"num": 6, "title": "南站离别曲", "cat": "zh", "tags": "Mandopop emotional ballad, melancholic soulful male vocal, grand acoustic piano, lush cinematic strings, tender soft brush percussion, poignant farewell theme, bittersweet cinematic climax, 76 BPM", "lyrics": "[Intro]\n\n[Verse]\n站台广播催促列车进场\n潮湿空气弥漫南方雨凉\n手中车票攥出褶皱微烫\n眼眶泛红掩饰离别仓皇\n\n[Chorus]\n鸣笛声撕裂了我们过往\n车窗两端隔开两地苍茫\n转身退后抹去嘴角勉强\n只把承诺留在铁轨回响\n\n[Verse]\n奔向北方的轮轨渐匆忙\n倒退风景模糊旧日面庞\n霓虹倒影拉扯回忆悠长\n谁在原地久久注视远方\n\n[Chorus]\n鸣笛声撕裂了我们过往\n车窗两端隔开两地苍茫\n转身退后抹去嘴角勉强\n只把承诺留在铁轨回响\n\n[Bridge]\n天各一方哪怕岁月流淌\n这个车站写满爱的重量\n\n[Chorus]\n鸣笛声撕裂了我们过往\n车窗两端隔开两地苍茫\n转身退后抹去嘴角勉强\n只把承诺留在铁轨回响\n\n[Outro]\n列车渐远消失在地平线\n南方的雨湿透了整条街", "dur": 170.2, "mp3": "audio/06_nanzhan_libiequ.mp3"}, {"num": 7, "title": "Clover Box", "cat": "en", "tags": "Indie acoustic folk, gentle male vocal, intricate fingerpicked acoustic guitar, bright mandolin chops, warm upright bass, pastoral and reflective, 96 BPM.", "lyrics": "[Intro]\n\n[Verse]\nUp on the ridge where mountain clover grows\nThe white pine hive sits where the north wind blows\nI lift the cedar lid with steady hands\nAbove the sloping yellow timberlands\n\n[Chorus]\nSpin the comb and let the honey pour\nAmber and heavy on the cedar floor\nThe mandolin rings out across the crest\nA quiet harvest putting hearts at rest\n\n[Verse]\nThe smoke is rising from the burlap sack\nThe summer fading down the cattle track\nThey filled the wax with meadow blossom sweet\nTo keep us warm against the winter sleet\n\n[Chorus]\nSpin the comb and let the honey pour\nAmber and heavy on the cedar floor\nThe mandolin rings out across the crest\nA quiet harvest putting hearts at rest\n\n[Bridge]\nThe valley below turns purple in the shade\nWe count the riches that the bees have made\n\n[Chorus]\nSpin the comb and let the honey pour\nAmber and heavy on the cedar floor\nThe mandolin rings out across the crest\nA quiet harvest putting hearts at rest\n\n[Outro]\nLids back in place before the dusk comes down\nFar from the clamor of the valley town", "dur": 150.9, "mp3": "audio/07_clover_box.mp3"}, {"num": 8, "title": "Midnight Rain over Shimokitazawa", "cat": "inst", "tags": "pure instrumental, no vocals, lo-fi hip hop, smooth jazz guitar, mellow fender rhodes piano, vinyl crackle, warm upright bass, laid-back boom bap drum groove, nostalgic, chill, urban nighttime study vibe, 78 BPM", "lyrics": "", "dur": 153.7, "mp3": "audio/08_midnight_rain_over_shimokitazawa.mp3"}, {"num": 9, "title": "Whispers in the Winter Solstice", "cat": "inst", "tags": "pure instrumental, no vocals, neoclassical chamber music, intimate upright felt piano, expressive solo violin, warm melancholic cello, delicate rubato phrasing, cinematic, mournful, reflective, no drums, 64 BPM", "lyrics": "", "dur": 120.0, "mp3": "audio/09_whispers_in_the_winter_solstice.mp3"}, {"num": 10, "title": "Iron Junction", "cat": "en", "tags": "Alternative rock, gritty male vocal, overdriven electric guitars, driving live drums, melodic bassline, raw distortion, rebellious and determined mood, 128 BPM.", "lyrics": "[Intro]\n\n[Verse]\nThe steel wheels grind against the frozen track\nNo ticket seller asking to turn back\nThe sparks ignite beneath the tunnel grate\nA midnight cargo running strictly late\n\n[Chorus]\nRoll through the switchyard in the freezing air\nThe diesel engine pulls without a care\nBreak every signal glowing on the rail\nWe ride the iron till the dynamos fail\n\n[Verse]\nA greasy glove adjusts the throttle screw\nThe copper wiring sparks in greenish hue\nWe chase the switch point where the valley bends\nPast silent silos where the gravel ends\n\n[Chorus]\nRoll through the switchyard in the freezing air\nThe diesel engine pulls without a care\nBreak every signal glowing on the rail\nWe ride the iron till the dynamos fail\n\n[Bridge]\nThe pressure rises on the copper gauge\nWe break the cadence of a rusted cage\n\n[Chorus]\nRoll through the switchyard in the freezing air\nThe diesel engine pulls without a care\nBreak every signal glowing on the rail\nWe ride the iron till the dynamos fail\n\n[Outro]\nThe brake shoes smoke along the line\nWe leave the junction far behind", "dur": 139.9, "mp3": "audio/10_iron_junction.mp3"}, {"num": 11, "title": "屋顶星图", "cat": "zh", "tags": "Mandarin 80s city pop, silky male tenor, lush vintage synthesizers, crisp drum machine, chorus electric guitar, dreamy late night romantic mood, 108 BPM", "lyrics": "[Intro]\n\n[Verse]\n推开天台那扇斑驳的铁门\n城市在脚下沉入了夜深\n微凉的风吹拂泛白衣襟\n抬头寻觅银河里的温存\n\n[Chorus]\n在屋顶描绘失落的星图\n光年外闪烁温柔的归途\n忘掉白昼里匆忙的脚步\n今夜只与璀璨星光倾诉\n\n[Verse]\n猎户座悄悄悬挂在楼顶\n晚风吹散了高架的轰鸣\n手边罐装汽水慢慢结冰\n整个世界在此刻变安静\n\n[Chorus]\n在屋顶描绘失落的星图\n光年外闪烁温柔的归途\n忘掉白昼里匆忙的脚步\n今夜只与璀璨星光倾诉\n\n[Bridge]\n一颗流星划破云层尽头\n把所有秘密悄悄带走\n\n[Chorus]\n在屋顶描绘失落的星图\n光年外闪烁温柔的归途\n忘掉白昼里匆忙的脚步\n今夜只与璀璨星光倾诉\n\n[Outro]\n星光落在空旷的屋顶\n直到晨光染红天际", "dur": 151.2, "mp3": "audio/11_wuding_xingtu.mp3"}, {"num": 12, "title": "烟柳舟声", "cat": "zh", "tags": "Chinese guofeng folk ballad, airy crystalline female vocal, sparkling guzheng arpeggios, expressive bamboo dizi flute, subtle hand percussion, gentle water atmosphere, evocative, 82 BPM", "lyrics": "[Intro]\n\n[Verse]\n青石板街覆着微湿晨霜\n小舟荡开碧波两岸柳长\n谁家画舫穿过断桥曲巷\n摇橹欸乃惊散薄雾斜阳\n\n[Chorus]\n一篙烟水漫过岁月两旁\n细语呢喃沉入古老河床\n听风吹散几多往昔回响\n只留杨柳在波光里守望\n\n[Verse]\n廊桥飞檐落满过往清芳\n游丝斜燕掠过黛色瓦当\n撑伞伊人驻足石桥中央\n回眸轻笑藏进纸伞幽香\n\n[Chorus]\n一篙烟水漫过岁月两旁\n细语呢喃沉入古老河床\n听风吹散几多往昔回响\n只留杨柳在波光里守望\n\n[Bridge]\n若教归客知晓春水意长\n何须折柳再赋离愁诗行\n\n[Chorus]\n一篙烟水漫过岁月两旁\n细语呢喃沉入古老河床\n听风吹散几多往昔回响\n只留杨柳在波光里守望\n\n[Outro]\n棹歌渐远舟影入苍茫\n烟波依旧静静绕回廊", "dur": 189.8, "mp3": "audio/12_yanliu_zhousheng.mp3"}, {"num": 13, "title": "Engadin First Light", "cat": "en", "tags": "", "lyrics": "[Verse 1]\nThe narrow gauge clicks beneath our feet\nWinding slow through the frost and slate\nSteam on the glass where our shadows meet\nLeaving Chur at the turn of eight\nDown in the gorge the Landwasser flows\nA turquoise thread in a limestone bed\nWhile high up above where the glacier grows\nThe needles of granite turn copper-red\n\n[Chorus]\nOh, the Engadin opens its frozen palms\nSpilling rose gold over the sleeper car\nWe climb through the quiet, we climb through the psalms\nOf larch woods dusted with morning star\nHear the steel sing high on the curve\nChasing the dawn that we don't deserve\nValley of blue, valley of light\nWaking up the alpine night\n\n[Verse 2]\nThe conductor passes with a brass-trimmed punch\nNodding soft to the sleepy crowd\nPast timbered chalets in a snowbound bunch\nTucked below the descending cloud\nThe gears engage on the rack and tooth\nPulling us out toward the highest pass\nEvery shadow laid bare like an ancient truth\nReflected sharp in the frost-stitched glass\n\n[Chorus]\nOh, the Engadin opens its frozen palms\nSpilling rose gold over the sleeper car\nWe climb through the quiet, we climb through the psalms\nOf larch woods dusted with morning star\nHear the steel sing high on the curve\nChasing the dawn that we don't deserve\nValley of blue, valley of light\nWaking up the alpine night\n\n[Bridge]\nAt Ospizio the lake is an ivory sheet\nBefore the sun turns the summit gold\nTwo thousand meters where wind and wire meet\nAnd centuries whisper against the cold\nNo whistle blown, just the steady hum\nOf morning arriving, of miles undone\n\n[Chorus]\nOh, the Engadin opens its frozen palms\nSpilling rose gold over the sleeper car\nWe climb through the quiet, we climb through the psalms\nOf larch woods dusted with morning star\nHear the steel sing high on the curve\nChasing the dawn that we don't deserve\nValley of blue, valley of light\nWaking up the alpine night\n\n[Outro]\nSteel on steel through the morning mist\nThe granite cliffs by the sunrise kissed\nClick-clack, click-clack\nDown the southern track\nFirst light on the rail\nFirst light on the rail", "dur": 159.7, "mp3": "audio/13_engadin_first_light.mp3"}, {"num": 14, "title": "渡轮与灯塔", "cat": "zh", "tags": "Mandarin indie rock, passionate male vocal, roaring distorted guitars, atmospheric reverb, powerful steady drums, coastal longing and sea breeze, 118 BPM", "lyrics": "[Intro]\n\n[Verse]\n破旧甲板颠簸在咸涩浪花\n海雾吞没了岸边的灯火人家\n远方孤单的灯塔闪烁光束\n指引着客船驶向黑色迷雾\n\n[Chorus]\n航行在没有尽头的海面\n光柱刺破冰冷的深渊\n摇晃中寻找心中的锚点\n任由海浪撞击着航线\n\n[Verse]\n柴油机轰鸣震动着舷窗\n海鸥盘旋在桅杆的上方\n谁在甲板凝视灯塔方向\n把叹息沉入漆黑的海洋\n\n[Chorus]\n航行在没有尽头的海面\n光柱刺破冰冷的深渊\n摇晃中寻找心中的锚点\n任由海浪撞击着航线\n\n[Bridge]\n潮水退去露出了暗礁\n风暴过后是平静拂晓\n\n[Chorus]\n航行在没有尽头的海面\n光柱刺破冰冷的深渊\n摇晃中寻找心中的锚点\n任由海浪撞击着航线\n\n[Outro]\n汽笛声渐弱在白昼之前\n渡轮终于靠上了港湾", "dur": 151.2, "mp3": "audio/14_dulun_yu_dengta.mp3"}, {"num": 15, "title": "峰顶初光", "cat": "zh", "tags": "Mandarin indie folk, emotive male baritone, resonant acoustic guitar, delicate cello, hopeful morning atmosphere, sweeping and organic, no drums, 82 BPM", "lyrics": "[Intro]\n\n[Verse]\n踏过露水浸湿的山间石阶\n树影在黎明前慢慢退却\n冷冽山风穿透深邃黑夜\n我们并肩走向山顶原野\n\n[Chorus]\n东方泛起第一抹橙红色彩\n群山在云海之中醒来\n所有的等待终于盛开\n光芒落满辽阔的胸怀\n\n[Verse]\n薄雾在松林间轻盈消散\n金色的光线镀上悬崖边缘\n脚下的河流闪烁着波澜\n这一刻大地重获了庄严\n\n[Chorus]\n东方泛起第一抹橙红色彩\n群山在云海之中醒来\n所有的等待终于盛开\n光芒落满辽阔的胸怀\n\n[Bridge]\n深吸一口破晓时的凛冽\n告别曾经沉重的黑夜\n\n[Chorus]\n东方泛起第一抹橙红色彩\n群山在云海之中醒来\n所有的等待终于盛开\n光芒落满辽阔的胸怀\n\n[Outro]\n迎着阳光走下山梁\n前方是一整天的明亮", "dur": 179.1, "mp3": "audio/15_fengding_chuguang.mp3"}, {"num": 16, "title": "Pendulum and Pine", "cat": "en", "tags": "Piano ballad, tender female vocals, warm acoustic grand piano, sweeping cello and violin ensemble, melancholic yet soothing, delicate phrasing, tempo 72 BPM.", "lyrics": "[Intro]\n\n[Verse]\nThe pendulum was frozen in its track\nThree decades sleeping in a velvet sack\nI oiled the brass and turned the winding key\nTo wake the measure of our memory\n\n[Chorus]\nTick away the quiet of the room\nUnspool the hours on an ancient loom\nNo sudden rush across the polished wood\nWe learned to stay where once we only stood\n\n[Verse]\nThe cedar cabinet bears a weathered mark\nA hairline fissure running in the dark\nYet every gear falls into place again\nBeyond the worry of the wind and rain\n\n[Chorus]\nTick away the quiet of the room\nUnspool the hours on an ancient loom\nNo sudden rush across the polished wood\nWe learned to stay where once we only stood\n\n[Bridge]\nThe weight drops slowly down the copper thread\nA gentle presence where the silence bled\n\n[Chorus]\nTick away the quiet of the room\nUnspool the hours on an ancient loom\nNo sudden rush across the polished wood\nWe learned to stay where once we only stood\n\n[Outro]\nThe chime strikes twelve upon the pine\nYour steady cadence meeting mine", "dur": 189.5, "mp3": "audio/16_pendulum_and_pine.mp3"}, {"num": 17, "title": "The Stacks in October", "cat": "en", "tags": "acoustic piano ballad, emotive male solo vocals, solo acoustic grand piano, no drums, no percussion, nostalgic, reflective, warm reverb, quiet rainy afternoon feel, autumnal chamber pop, 72 BPM", "lyrics": "[Intro]\n\n[Verse]\nThe tall arched windows let the amber daylight through\nOld paper breathes a scent of quiet cedar wood\nI trace the gold leaf faded on a forgotten spine\nWhile rain begins to tap upon the copper roof\n\n[Chorus]\nHere in the hush of turning pages\nWe leave our footprints across the ages\nOctober whispers through the reading room\nDispelling every lingering shadow of gloom\n\n[Verse]\nA student packs their satchel in the far alcove\nA clock ticks softly under vaults of curved stone\nThe world outside is rushing by in hurried strides\nWhile patience keeps the peace where timeless thoughts abide\n\n[Chorus]\nHere in the hush of turning pages\nWe leave our footprints across the ages\nOctober whispers through the reading room\nDispelling every lingering shadow of gloom\n\n[Bridge]\nDry maple leaves are clinging to the sill\nAs dusk descends and all the desks grow still\n\n[Chorus]\nHere in the hush of turning pages\nWe leave our footprints across the ages\nOctober whispers through the reading room\nDispelling every lingering shadow of gloom\n\n[Outro]\nI close the book and set the brass lamp low\nInto the chill of falling leaves I go", "dur": 170.1, "mp3": "audio/17_the_stacks_in_october.mp3"}, {"num": 18, "title": "深夜书局的暖光", "cat": "zh", "tags": "Mandopop acoustic ballad, warm intimate female vocal, gentle acoustic piano, warm cello and chamber strings, reflective comforting mood, late night bookstore ambience, no drums, 72 BPM", "lyrics": "[Intro]\n\n[Verse]\n零点转角亮着橙黄灯芒\n木质书架陈列寂寞篇章\n翻页声响轻抚喧嚣心房\n一杯温热咖啡泛起醇香\n\n[Chorus]\n在这个无眠收容的世界\n每本旧书收留一段残缺\n城市疲惫在故事里融解\n孤独的人借着微光停歇\n\n[Verse]\n窗外微雨打湿墨色长夜\n泛黄纸页封存青春季节\n谁把心事写在空白行间\n留给后来的读者去理解\n\n[Chorus]\n在这个无眠收容的世界\n每本旧书收留一段残缺\n城市疲惫在故事里融解\n孤独的人借着微光停歇\n\n[Bridge]\n不问明天要往何处告别\n今晚且让思绪静静停歇\n\n[Chorus]\n在这个无眠收容的世界\n每本旧书收留一段残缺\n城市疲惫在故事里融解\n孤独的人借着微光停歇\n\n[Outro]\n合上封底掩住半生纠葛\n拂晓之前把心事轻轻放下", "dur": 180.4, "mp3": "audio/18_shenye_shuju_de_nuanguang.mp3"}, {"num": 19, "title": "窗台微雪", "cat": "zh", "tags": "Mandarin contemporary art folk ballad, delicate female solo, solo grand piano and soft cello, no drums, no percussion, wistful atmospheric quiet winter scene, expressive melancholic tempo 72 BPM", "lyrics": "[Intro]\n\n[Verse]\n第一朵雪花落在玻璃窗上\n融化成一滴微凉的念想\n炉火在木质地板上轻晃\n思念把长夜慢慢拉长\n\n[Chorus]\n白色的秘密覆盖了屋檐\n听不见指针走过的时间\n若你在远方也抬头望天\n会不会记得这片雪落前\n\n[Verse]\n风卷起枯叶又悄然隐匿\n茶杯里升起淡淡的水汽\n指尖在起雾的倒影里写你\n抹去后留下一整座孤寂\n\n[Chorus]\n白色的秘密覆盖了屋檐\n听不见指针走过的时间\n若你在远方也抬头望天\n会不会记得这片雪落前\n\n[Bridge]\n世界在落雪声里沉沉睡去\n只剩我和未拆封的信句\n\n[Chorus]\n白色的秘密覆盖了屋檐\n听不见指针走过的时间\n若你在远方也抬头望天\n会不会记得这片雪落前\n\n[Outro]\n雪停在清晨微亮的天际\n窗台上落满无声的爱意", "dur": 173.7, "mp3": "audio/19_chuangtai_weixue.mp3"}, {"num": 20, "title": "调频旧时光", "cat": "zh", "tags": "Mandarin acoustic folk, gentle male vocal, warm fingerpicking acoustic guitar, subtle accordion, nostalgic storytelling, no percussion, intimate and warm, 76 BPM", "lyrics": "[Intro]\n\n[Verse]\n巷子深处老旧木门半掩\n电烙铁升起淡淡的青烟\n零件盒里沉睡几十年前\n老师傅戴着老花镜伏案\n\n[Chorus]\n拧开旋钮听见杂音流转\n像岁月在磁带里慢慢翻\n那些泛黄歌声从未走远\n在小店角落重获了温暖\n\n[Verse]\n铜线缠绕着过去的记忆\n指针停在某个潮湿雨季\n柜台上积满微尘的收音机\n藏着谁未曾寄出的信件\n\n[Chorus]\n拧开旋钮听见杂音流转\n像岁月在磁带里慢慢翻\n那些泛黄歌声从未走远\n在小店角落重获了温暖\n\n[Bridge]\n黄昏的光斑落在工作台\n修好了时间修不回等待\n\n[Chorus]\n拧开旋钮听见杂音流转\n像岁月在磁带里慢慢翻\n那些泛黄歌声从未走远\n在小店角落重获了温暖\n\n[Outro]\n电波声渐渐消散在巷口\n留下一段安静的守候", "dur": 144.7, "mp3": "audio/20_tiaopin_jiushiguang.mp3"}, {"num": 21, "title": "To the Mainland Shore", "cat": "en", "tags": "folk ballad, delicate female solo vocals, solo fingerpicked acoustic guitar, soft cello harmonies, no drums, no bass, melancholic, intimate, wistful, ocean breeze atmosphere, 76 BPM", "lyrics": "[Intro]\n\n[Verse]\nThe ink is running pale against the maritime wind\nAnother winter watches over rocky cliffs pinned\nI wind the brass clockwork before the dusk falls down\nAnd dream of carriage bells across your distant town\n\n[Chorus]\nSend my love beyond the churning foam\nTell the harbor lights to guide you home\nThough miles of cold Atlantic roll between\nYou are the quietest harbor I have seen\n\n[Verse]\nI trim the wick and polish every lens of glass\nWhile heavy gray swells break and slowly pass\nMy hands are rough with salt and solitary days\nYet every beam I cast recalls your gentle ways\n\n[Chorus]\nSend my love beyond the churning foam\nTell the harbor lights to guide you home\nThough miles of cold Atlantic roll between\nYou are the quietest harbor I have seen\n\n[Bridge]\nWhen daylight folds the offshore shadows deep\nI seal this envelope before I sleep\n\n[Chorus]\nSend my love beyond the churning foam\nTell the harbor lights to guide you home\nThough miles of cold Atlantic roll between\nYou are the quietest harbor I have seen\n\n[Outro]\nThe lantern fades into the morning air\nMy heart remains with you in quiet prayer", "dur": 170.6, "mp3": "audio/21_to_the_mainland_shore.mp3"}, {"num": 22, "title": "Mist Over Green Mountain Stream", "cat": "inst", "tags": "pure instrumental, no vocals, traditional chinese guofeng, resonant 21-string guzheng, airy bamboo dizi flute, subtle acoustic erhu harmonies, meditative mountain mist atmosphere, serene, flowing water aesthetic, no drums, 58 BPM", "lyrics": "", "dur": 272.3, "mp3": "audio/22_mist_over_green_mountain_stream.mp3"}, {"num": 23, "title": "Glass and Fern", "cat": "en", "tags": "Bossa nova jazz, breathy female vocal, fingerstyle nylon guitar, warm tenor saxophone, brushed snare, upright bass, breezy and sophisticated mood, 110 BPM.", "lyrics": "[Intro]\n\n[Verse]\nA drop of water rolls across the pane\nThe cedar benches drinking in the rain\nThe orchid opens beneath filtered light\nAs winter softens and gives up the fight\n\n[Chorus]\nBreathe in the moss and let the steam arise\nA quiet jungle under cloudy skies\nThe tenor sax hums in a gentle sway\nWe watch the tender leaves begin to play\n\n[Verse]\nThe copper watering can begins to tilt\nReviving stems that had begun to wilt\nA fragile green unfolds along the vine\nWhere glass and shadow delicately twine\n\n[Chorus]\nBreathe in the moss and let the steam arise\nA quiet jungle under cloudy skies\nThe tenor sax hums in a gentle sway\nWe watch the tender leaves begin to play\n\n[Bridge]\nThe climate chamber keeps the frost away\nTomorrow flourishes inside today\n\n[Chorus]\nBreathe in the moss and let the steam arise\nA quiet jungle under cloudy skies\nThe tenor sax hums in a gentle sway\nWe watch the tender leaves begin to play\n\n[Outro]\nSoft velvet petals in the mist\nBy humid currents gently kissed", "dur": 141.7, "mp3": "audio/23_glass_and_fern.mp3"}, {"num": 24, "title": "院角月影", "cat": "zh", "tags": "Mandarin acoustic ballad, intimate warm male solo vocals, solo fingerpicked acoustic guitar only, no drums, no bass, late night courtyard setting, peaceful contemplative reflective tone, steady tempo 78 BPM", "lyrics": "[Intro]\n\n[Verse]\n老槐树遮住半片瓦上的霜\n石阶上坐着拉长的月光\n晚风吹散了白昼的匆忙\n巷口只剩下夜鸟在轻唱\n\n[Chorus]\n院里的影子被夜色拉长\n吉他的琴弦拨碎了微凉\n不问这明天该漂泊何方\n今夜让心事独自安放\n\n[Verse]\n茶凉了续上一杯温热的水\n往事随夜风轻轻地后退\n院角的青苔无声地沉睡\n听一叶枯竹落地的低微\n\n[Chorus]\n院里的影子被夜色拉长\n吉他的琴弦拨碎了微凉\n不问这明天该漂泊何方\n今夜让心事独自安放\n\n[Bridge]\n推开柴门看满天的星芒\n夜深处总有一处归乡\n\n[Chorus]\n院里的影子被夜色拉长\n吉他的琴弦拨碎了微凉\n不问这明天该漂泊何方\n今夜让心事独自安放\n\n[Outro]\n月光落进老井泛起波光\n静静守候到东方天亮", "dur": 194.6, "mp3": "audio/24_yuanjiao_yueying.mp3"}];
+
+const CAT_LABEL = {
+  zh: { text: "中文", cls: "cat-zh" },
+  en: { text: "英文", cls: "cat-en" },
+  inst: { text: "纯器乐", cls: "cat-inst" }
+};
+
+let currentFilter = "all";
+let currentQuery = "";
+let autoPlayNext = false;
+
+function esc(s) {
+  return String(s || "").replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+}
+
+function formatDur(sec) {
+  const total = Math.floor(Number(sec) || 0);
+  const m = Math.floor(total / 60);
+  const s = total % 60;
+  return `${m}:${String(s).padStart(2, "0")}`;
+}
+
+function padNum(n) {
+  return String(n).padStart(2, "0");
+}
+
+function getFilteredTracks() {
+  const q = currentQuery.trim().toLowerCase();
+  return TRACKS.filter(t => {
+    if (currentFilter !== "all" && t.cat !== currentFilter) return false;
+    if (!q) return true;
+    return (
+      t.title.toLowerCase().includes(q) ||
+      (t.tags && t.tags.toLowerCase().includes(q)) ||
+      (t.lyrics && t.lyrics.toLowerCase().includes(q))
+    );
+  });
+}
+
+function render() {
+  const root = document.getElementById("list");
+  const rows = getFilteredTracks();
+
+  if (!rows.length) {
+    root.innerHTML = `
+      <div class="empty">
+        <div>没有找到匹配的曲目</div>
+        <button type="button" id="resetBtn">显示全部 24 首</button>
+      </div>`;
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      currentFilter = "all";
+      currentQuery = "";
+      document.getElementById("search").value = "";
+      document.getElementById("searchClear").classList.remove("visible");
+      document.querySelectorAll(".fbtn").forEach(b => b.classList.toggle("active", b.dataset.f === "all"));
+      render();
+    });
+    return;
+  }
+
+  root.innerHTML = rows.map(t => {
+    const cat = CAT_LABEL[t.cat] || { text: t.cat, cls: "cat-zh" };
+    const promptContent = t.tags
+      ? esc(t.tags)
+      : `<span class="prompt-empty">Lyrics-Only（仅输入歌词，自由编曲）</span>`;
+    const lyricsBlock = t.lyrics
+      ? `<details><summary>展开查看歌词</summary><pre>${esc(t.lyrics)}</pre></details>`
+      : "";
+    return `
+      <article class="card">
+        <div class="card-head">
+          <div class="title-group">
+            <span class="track-num">${padNum(t.num)}</span>
+            <div class="title" title="${esc(t.title)}">${esc(t.title)}</div>
+          </div>
+          <div class="meta-right">
+            <span class="playing-eq" aria-label="正在播放"><i></i><i></i><i></i></span>
+            <span class="cat-tag ${cat.cls}">${cat.text}</span>
+            <span class="dur">${formatDur(t.dur)}</span>
+          </div>
+        </div>
+        <div class="prompt-box">
+          <span class="prompt-label">Style Prompt</span>
+          <div>${promptContent}</div>
+        </div>
+        <audio controls preload="metadata" src="${esc(t.mp3)}"></audio>
+        ${lyricsBlock}
+      </article>`;
+  }).join("");
+
+  const audios = Array.from(root.querySelectorAll("audio"));
+  audios.forEach((audio, idx) => {
+    const card = audio.closest(".card");
+    audio.addEventListener("play", () => {
+      audios.forEach(other => {
+        if (other !== audio && !other.paused) other.pause();
+      });
+      root.querySelectorAll(".card.playing").forEach(c => c.classList.remove("playing"));
+      if (card) card.classList.add("playing");
+    });
+    audio.addEventListener("pause", () => {
+      if (card) card.classList.remove("playing");
+    });
+    audio.addEventListener("ended", () => {
+      if (card) card.classList.remove("playing");
+      if (autoPlayNext && idx + 1 < audios.length) {
+        const nextAudio = audios[idx + 1];
+        nextAudio.closest(".card")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        nextAudio.play().catch(() => {});
+      }
+    });
+  });
+}
+
+document.querySelectorAll(".fbtn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".fbtn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    currentFilter = btn.dataset.f;
+    render();
+  });
+});
+
+const searchEl = document.getElementById("search");
+const searchClearEl = document.getElementById("searchClear");
+searchEl.addEventListener("input", () => {
+  currentQuery = searchEl.value;
+  searchClearEl.classList.toggle("visible", currentQuery.length > 0);
+  render();
+});
+searchClearEl.addEventListener("click", () => {
+  currentQuery = "";
+  searchEl.value = "";
+  searchClearEl.classList.remove("visible");
+  searchEl.focus();
+  render();
+});
+
+const autoNextEl = document.getElementById("autoNext");
+autoNextEl.addEventListener("click", () => {
+  autoPlayNext = !autoPlayNext;
+  autoNextEl.classList.toggle("on", autoPlayNext);
+  autoNextEl.setAttribute("aria-pressed", String(autoPlayNext));
+});
+
+render();
+</script>
+</body>
+</html>
